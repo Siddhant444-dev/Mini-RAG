@@ -51,7 +51,7 @@ EMBED_DIM = int(os.getenv("EMBED_DIM", "1024"))
 RERANK_MODEL = os.getenv("RERANK_MODEL", "rerank-v3.5")
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 # Chunking: ~1000 tokens with 12% overlap (1 token ~= 4 chars heuristic)
