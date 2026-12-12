@@ -1,0 +1,33 @@
+# Lumen Labs Employee Handbook
+
+This handbook describes how people work at Lumen Labs, a fictional software company used here only to test the Mini RAG assessment project.
+
+# Remote Work
+
+Employees may work remotely up to three days per week. The remaining two days are spent at the office, normally Tuesday and Thursday. Core collaboration hours are 11:00 to 15:00 IST, and every employee must be reachable during that window. Managers can approve temporary full-remote arrangements for up to four weeks, for example when an employee travels to visit family.
+
+Home-office equipment is covered by a one-time allowance. New hires can claim a monitor, keyboard and chair within their first 60 days.
+
+# Leave Policy
+
+Every employee receives 24 days of paid annual leave per year. Leave accrues monthly, and new joiners get a pro-rated amount in their first year. Up to 8 unused days can be carried over to the next calendar year; anything beyond that expires on 31 March.
+
+Sick leave is separate from annual leave and covers 10 days per year. A medical certificate is required only for absences longer than three consecutive days. Parental leave is 26 weeks for the primary caregiver and 4 weeks for the secondary caregiver.
+
+# Learning Budget
+
+Each employee has a learning budget of INR 60,000 per year for courses, books, certifications and conferences. Claims are reimbursed within 30 days of submitting receipts through the finance portal. Unused budget does not roll over. Conference travel is not included and must be approved separately by the department head.
+
+# Incident Response
+
+Production incidents are classified from Sev-1 (critical outage) to Sev-4 (minor issue). A Sev-1 incident must be acknowledged within 10 minutes by the on-call engineer, and a public status update must follow within 30 minutes. The on-call rotation is weekly, and the handoff happens every Monday at 10:00 IST during the engineering sync.
+
+After every Sev-1 or Sev-2 incident, the incident commander writes a blameless post-mortem within five working days. The post-mortem lists the timeline, root cause, customer impact and follow-up actions with owners.
+
+# Security Practices
+
+Access to production systems requires a hardware security key in addition to a password. Company laptops must use full-disk encryption (FileVault on macOS, BitLocker on Windows) and automatically lock after five minutes of inactivity. Secrets such as API keys must live in the approved secrets manager and never in source control. Suspected security issues should be reported to the security channel immediately, even if the employee is unsure.
+
+# Code Review
+
+Every change to the main branch needs at least one approving review from a teammate who did not write the code. Reviews should be completed within one working day. Changes that touch authentication, billing or data deletion need two approvals, one of them from a member of the security group.

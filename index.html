@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini RAG</title>
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b22; --panel2: #1c232d; --border: #2a323d;
+    --text: #e6e9ef; --muted: #8b95a5; --accent: #6ea8fe; --accent-bg: #1d3557;
+    --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header { padding: 22px 20px 8px; max-width: 1100px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: -0.3px; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  main { max-width: 1100px; margin: 0 auto; padding: 12px 20px 48px; display: grid; gap: 16px;
+         grid-template-columns: 1fr 1fr; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+  .full { grid-column: 1 / -1; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], textarea {
+    width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; font: inherit; outline: none;
+  }
+  input[type=text]:focus, textarea:focus { border-color: var(--accent); }
+  textarea { min-height: 190px; resize: vertical; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  button {
+    background: var(--accent); color: #0b1220; border: 0; border-radius: 8px; padding: 9px 16px;
+    font: inherit; font-weight: 600; cursor: pointer;
+  }
+  button.secondary { background: var(--panel2); color: var(--text); border: 1px solid var(--border); font-weight: 500; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .status { font-size: 13px; color: var(--muted); }
+  .status.ok { color: var(--ok); } .status.err { color: var(--err); }
+  .ask { display: flex; gap: 8px; }
+  .ask input { flex: 1; }
+  .answer { white-space: normal; }
+  .answer.noans { color: var(--warn); }
+  a.cite {
+    display: inline-block; padding: 0 5px; margin: 0 1px; border-radius: 5px; font-size: 12px;
+    background: var(--accent-bg); color: var(--accent); text-decoration: none; font-weight: 600;
+  }
+  .sources { display: grid; gap: 10px; margin-top: 8px; }
+  .src { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .src.cited { border-color: var(--accent); }
+  .src.flash { animation: flash 1.2s ease; }
+  @keyframes flash { from { background: var(--accent-bg); } to { background: var(--panel2); } }
+  .src .meta { font-size: 12.5px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .src .num { color: var(--accent); font-weight: 700; }
+  .src .snip { font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
+  details summary { cursor: pointer; color: var(--accent); font-size: 12.5px; margin-top: 4px; }
+  .metrics { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .pill { background: var(--panel2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; color: var(--muted); }
+  .pill b { color: var(--text); font-weight: 600; }
+  .hidden { display: none; }
+  .spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent);
+             border-radius: 50%; display: inline-block; animation: spin .7s linear infinite; vertical-align: -2px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mini RAG</h1>
+  <p>Add text, ask a question, get a grounded answer with citations.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1 · Add knowledge</h2>
+    <label for="title">Title / source name</label>
+    <input id="title" type="text" placeholder="e.g. Employee Handbook" maxlength="200">
+    <label for="text">Paste text (or load a .txt / .md file)</label>
+    <textarea id="text" placeholder="Paste your document text here…"></textarea>
+    <div class="row">
+      <button id="ingestBtn">Index text</button>
+      <input id="file" type="file" accept=".txt,.md,.markdown,text/plain" class="hidden">
+      <button class="secondary" id="fileBtn" type="button">Upload file</button>
+      <button class="secondary" id="sampleBtn" type="button">Load sample</button>
+      <span id="ingestStatus" class="status"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2 · Ask a question</h2>
+    <div class="ask">
+      <input id="query" type="text" placeholder="Ask something about your indexed text…" maxlength="1000">
+      <button id="askBtn">Ask</button>
+    </div>
+    <div id="askStatus" class="status" style="margin-top:8px"></div>
+    <div id="answerWrap" class="hidden" style="margin-top:12px">
+      <h2>Answer</h2>
+      <div id="answer" class="answer"></div>
+    </div>
+  </section>
+
+  <section id="sourcesCard" class="card full hidden">
+    <h2>Sources</h2>
+    <div id="sources" class="sources"></div>
+    <h2 style="margin-top:16px">Request stats</h2>
+    <div id="metrics" class="metrics"></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+const SAMPLE = `# Remote Work
+Employees may work remotely up to three days per week. Core collaboration hours are 11:00 to 15:00 IST, and everyone must be reachable during that window.
+
+# Leave Policy
+Every employee receives 24 days of paid annual leave per year. Up to 8 unused days can be carried over to the next year.
+
+# Learning Budget
+Each employee has a learning budget of INR 60,000 per year for courses, books and conferences. Claims are reimbursed within 30 days of submitting receipts.`;
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function post(path, body) {
+  const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let data = null;
+  try { data = await res.json(); } catch (_) {}
+  if (!res.ok) {
+    const d = data && data.detail;
+    const msg = d ? (typeof d === "string" ? d : JSON.stringify(d)) : `Request failed (${res.status})`;
+    throw new Error(msg);
+  }
+  return data;
+}
+
+function setStatus(el, text, kind = "", spinner = false) {
+  el.className = "status " + kind;
+  el.innerHTML = (spinner ? '<span class="spinner"></span> ' : "") + esc(text);
+}
+
+/* ---------- ingest ---------- */
+$("fileBtn").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $("text").value = await f.text();
+  if (!$("title").value) $("title").value = f.name;
+  setStatus($("ingestStatus"), `Loaded ${f.name}. Click “Index text”.`);
+};
+$("sampleBtn").onclick = () => {
+  $("title").value = "Sample Handbook";
+  $("text").value = SAMPLE;
+  $("query").value = "How many days of paid leave do employees get?";
+};
+
+$("ingestBtn").onclick = async () => {
+  const text = $("text").value.trim();
+  if (!text) return setStatus($("ingestStatus"), "Please paste some text first.", "err");
+  $("ingestBtn").disabled = true;
+  setStatus($("ingestStatus"), "Chunking, embedding and storing…", "", true);
+  try {
+    const d = await post("/api/ingest", { text, title: $("title").value.trim() || "Untitled" });
+    setStatus($("ingestStatus"), `Indexed ${d.chunks} chunk(s) in ${(d.timings_ms.total / 1000).toFixed(1)}s. Wait a moment, then ask.`, "ok");
+  } catch (err) {
+    setStatus($("ingestStatus"), err.message, "err");
+  } finally {
+    $("ingestBtn").disabled = false;
+  }
+};
+
+/* ---------- query ---------- */
+function renderAnswer(text) {
+  let h = esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  h = h.replace(/\[(\d+)\]/g, (_, n) => `<a class="cite" href="#src-${n}" data-n="${n}">[${n}]</a>`);
+  return h.replace(/\n/g, "<br>");
+}
+
+function pill(label, value) { return `<span class="pill">${esc(label)} <b>${esc(value)}</b></span>`; }
+
+function renderResult(d) {
+  $("answerWrap").classList.remove("hidden");
+  const a = $("answer");
+  a.className = "answer" + (d.no_answer ? " noans" : "");
+  a.innerHTML = renderAnswer(d.answer);
+
+  $("sourcesCard").classList.remove("hidden");
+  $("sources").innerHTML = d.sources.length
+    ? d.sources.map((s) => {
+        const long = s.text.length > 420;
+        const preview = long ? s.text.slice(0, 420) + "…" : s.text;
+        return `<div class="src ${d.cited.includes(s.id) ? "cited" : ""}" id="src-${s.id}">
+          <div class="meta"><span class="num">[${s.id}]</span><span>${esc(s.title || s.source)}</span>
+            ${s.section ? `<span>§ ${esc(s.section)}</span>` : ""}<span>chunk #${s.position}</span>
+            <span>rerank score ${s.score.toFixed(3)}</span></div>
+          <div class="snip">${esc(preview)}</div>
+          ${long ? `<details><summary>Show full chunk</summary><div class="snip">${esc(s.text)}</div></details>` : ""}
+        </div>`;
+      }).join("")
+    : '<span class="status">No relevant chunks found.</span>';
+
+  const t = d.timings_ms, u = d.usage;
+  const parts = [pill("Total", t.total + " ms"), pill("Embed", t.embed + " ms"), pill("Retrieve", t.retrieve + " ms")];
+  if (t.rerank !== undefined) parts.push(pill("Rerank", t.rerank + " ms"));
+  if (t.llm !== undefined) parts.push(pill("LLM", t.llm + " ms"));
+  parts.push(pill("Tokens (in/out)", `${u.llm_prompt_tokens}/${u.llm_completion_tokens}`));
+  parts.push(pill("Est. cost", "$" + u.estimated_cost_usd.toFixed(5)));
+  $("metrics").innerHTML = parts.join("");
+}
+
+async function ask() {
+  const q = $("query").value.trim();
+  if (q.length < 2) return setStatus($("askStatus"), "Type a question first.", "err");
+  $("askBtn").disabled = true;
+  setStatus($("askStatus"), "Retrieving, reranking and answering…", "", true);
+  try {
+    renderResult(await post("/api/query", { query: q }));
+    setStatus($("askStatus"), "");
+  } catch (err) {
+    setStatus($("askStatus"), err.message, "err");
+  } finally {
+    $("askBtn").disabled = false;
+  }
+}
+$("askBtn").onclick = ask;
+$("query").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+
+document.addEventListener("click", (e) => {
+  const c = e.target.closest("a.cite");
+  if (!c) return;
+  e.preventDefault();
+  const el = document.getElementById("src-" + c.dataset.n);
+  if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+});
+</script>
+</body>
+</html>

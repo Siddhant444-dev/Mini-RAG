@@ -1,0 +1,43 @@
+[
+  {
+    "id": 1,
+    "question": "How many days per week can employees work remotely?",
+    "expected_answer": "Up to three days per week",
+    "expected_any": ["three days", "3 days", "up to 3", "up to three"],
+    "must_retrieve": "three days per week"
+  },
+  {
+    "id": 2,
+    "question": "How many days of paid annual leave does each employee get?",
+    "expected_answer": "24 days per year",
+    "expected_any": ["24"],
+    "must_retrieve": "24 days of paid annual leave"
+  },
+  {
+    "id": 3,
+    "question": "What is the yearly learning budget and how fast are claims reimbursed?",
+    "expected_answer": "INR 60,000 per year, reimbursed within 30 days",
+    "expected_any": ["60,000"],
+    "must_retrieve": "60,000"
+  },
+  {
+    "id": 4,
+    "question": "Within how many minutes must a Sev-1 incident be acknowledged?",
+    "expected_answer": "Within 10 minutes by the on-call engineer",
+    "expected_any": ["10 minutes", "ten minutes", "10-minute"],
+    "must_retrieve": "acknowledged within 10 minutes"
+  },
+  {
+    "id": 5,
+    "question": "What is required in addition to a password for access to production systems?",
+    "expected_answer": "A hardware security key",
+    "expected_any": ["hardware"],
+    "must_retrieve": "hardware security key"
+  },
+  {
+    "id": 6,
+    "question": "What is the company's policy on pet insurance?",
+    "expected_answer": "NO ANSWER (not covered by the document)",
+    "expect_no_answer": true
+  }
+]
