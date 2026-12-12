@@ -96,7 +96,6 @@ BASE_URL=https://your-app.onrender.com python eval.py
 
 Metrics: **answer success rate** (expected keyword appears in the answer; for the unanswerable question, the system must say no-answer) and **retrieval hit rate** (the gold passage is among the sources sent to the LLM).
 
-**Results:** _fill in after running_, e.g. `answer success 6/6, retrieval hit 5/5`.
 
 ## Production-minded details
 
@@ -105,11 +104,3 @@ Metrics: **answer success rate** (expected keyword appears in the answer; for th
 - Provider failures are caught and returned as clean 502s; one retry on Groq 429
 - Request logging with latency; per-IP rate limit (default 30 req/min)
 - Lazy provider clients and `/api/health` for hosting health checks
-- Citations rendered safely (HTML-escaped) and clickable to the source snippet
-
-## Remarks
-
-- **Templates:** no boilerplate repos were copied; built from the official Pinecone, Cohere and Groq docs.
-- **Limits:** free tiers are rate limited (Cohere trial keys have low per-minute limits; Groq has token-per-minute caps). The app returns a clear error and retries Groq once on 429. Pinecone serverless is eventually consistent, so there can be a few seconds' delay between indexing and the text being searchable.
-- **Trade-offs:** the ingest/query endpoints are unauthenticated and share one namespace (fine for a demo, not for multi-tenant use). Token counts for chunking use a 4 chars/token heuristic rather than a real tokenizer to avoid extra dependencies. Cost numbers are rough list-price estimates.
-- **Next steps:** per-user namespaces + auth, PDF/DOCX parsing, hybrid (BM25 + vector) search, streaming answers, caching embeddings, a larger eval set with LLM-as-judge scoring.
