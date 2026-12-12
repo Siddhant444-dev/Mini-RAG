@@ -82,12 +82,6 @@ uvicorn main:app --reload --port 8000
 
 Open http://localhost:8000, click **Load sample**, **Index text**, then **Ask**.
 
-## Deploy (Render, free)
-
-1. Push this repo to GitHub.
-2. On Render: **New > Blueprint** (uses `render.yaml`) or **New > Web Service** with build `pip install -r requirements.txt` and start `uvicorn main:app --host 0.0.0.0 --port $PORT`.
-3. Add env vars: `PINECONE_API_KEY`, `COHERE_API_KEY`, `GROQ_API_KEY`.
-4. Open the URL and check the first screen loads with no console errors.
 
 Keys are only read server-side; the frontend never sees them. `.env` is git-ignored, `.env.example` is provided.
 
