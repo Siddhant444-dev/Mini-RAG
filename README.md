@@ -3,7 +3,7 @@
 A small, production-minded RAG app. Users paste text (or load a `.txt`/`.md` file) in the browser; the backend chunks and embeds it, stores it in a **cloud-hosted vector DB (Pinecone)**, and answers questions using a **retriever + reranker** and an LLM, with **inline citations** mapped to source snippets.
 
 - **Live URL:** `https://mini-rag-ggbo.onrender.com/`
-- **Resume:** `<add your resume link here>`
+- **Resume:** `https://drive.google.com/file/d/12VgitAzzdaUNTXud5YjduxqOfTzwVnyJ/view?usp=sharing`
 
 ## Architecture
 
